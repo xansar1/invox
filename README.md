@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# INVOX
 
-## Getting Started
+Invoices with GST, payments, expenses, reports and shared trip costs, for one owner.
 
-First, run the development server:
+Next.js 16, Postgres, Better Auth, Tailwind CSS 4, React PDF.
+
+## Start
+
+Needs Node.js 22.12 or newer and a Postgres database, for example a free one from Neon.
 
 ```bash
+npm install
+cp .env.example .env.local
+npm run setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local` before `npm run setup`. The setup makes the tables and asks for the email and password of the owner. Run it again to set a new password. Nobody can sign up on the website.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Online on Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Import the repository in Vercel.
+2. Add `DATABASE_URL` and `BETTER_AUTH_SECRET` under Environment Variables. Add `BETTER_AUTH_URL` with the full address when you use your own domain.
+3. Deploy. The tables are brought up to date before each build.
 
-## Learn More
+The owner's account lives in the database. When `.env.local` names the same database, `npm run setup` on your computer makes the account for the website too.
 
-To learn more about Next.js, take a look at the following resources:
+## Trips of the first version
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+They were kept in `data/invox.db`. `npm run import:trips` copies them. The old file is only read, and running it again adds nothing twice.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Commands
 
-## Deploy on Vercel
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site on this computer |
+| `npm test` | Checks the sums for GST, discounts, dates and trips |
+| `npm run typecheck`, `npm run lint` | Check the code |
+| `npm run db:migrate` | Brings the tables up to date |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How it counts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Money is kept in paise and quantities in thousandths, never as fractions.
+- The server works out every sum again. The form uses the same function (`src/lib/invoice-math.ts`).
+- An invoice gets its number when it is issued: `INV/26-27/001`. The number starts again on 1 April. An issued invoice cannot be changed, only cancelled and copied.
+- Your state and the place of supply decide between CGST with SGST and IGST.
+
+Not included: credit notes, e-invoices (IRN), reverse charge, export invoices, and filing of returns.
