@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the old local database: private data
+/data/
+*.db
+*.db-*
+!.env.example
